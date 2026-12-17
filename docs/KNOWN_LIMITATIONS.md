@@ -129,13 +129,17 @@ are not registered, so WQA Turbo deliberately keeps those cache links visible.
 
 ## 12. World Boss encounter mapping
 
-World Boss transmog tracking prefers an Encounter Journal pin on the same map as
-the active quest. When Blizzard exposes no map pin, it can use a unique localized
+World Boss transmog tracking uses verified encounter IDs for Wekemara and
+Ulmath. For other active quests, it looks for an Encounter Journal pin on the
+same map. When Blizzard exposes no map pin, it can use a unique localized
 quest-name or objective-name match within the quest's expansion journal tier.
 A boss without any unique match is deliberately omitted rather than assigned
 another encounter's loot. Legacy Epic Elite quests that report a Normal
 world-quest type must still resolve to one unique Encounter Journal boss before
 they are treated as World Bosses.
+
+Discovery starts with an active World Quest. Older outdoor bosses without World
+Quests, including the Draenor bosses, do not appear in the tracker.
 
 ## 13. Current docs baseline
 

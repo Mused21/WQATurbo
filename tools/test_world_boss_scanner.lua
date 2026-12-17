@@ -34,6 +34,8 @@ local encounterData = {
 	[102] = { name = "The Other One", instanceID = 202 },
 	[103] = { name = "Predaxas", instanceID = 203 },
 	[104] = { name = "Nithogg", instanceID = 204 },
+	[2362] = { name = "Ulmath, the Soulbinder", instanceID = 1028 },
+	[2363] = { name = "Wekemara", instanceID = 1028 },
 	[901] = { name = "Previously Selected", instanceID = 900 }
 }
 local instancesByTier = {
@@ -55,6 +57,8 @@ C_TaskQuest = {
 		if questID == 5002 then return "The Other One" end
 		if questID == 5003 then return "Predaxas" end
 		if questID == 5004 then return "Scourge of the Skies" end
+		if questID == 56056 then return "Terror of the Depths" end
+		if questID == 56057 then return "The Soulbinder" end
 		return "Unrelated Quest"
 	end
 }
@@ -181,6 +185,28 @@ encounterID, instanceID = WQA:ResolveWorldBossEncounter({
 assert(encounterID == 104 and instanceID == 204,
 	"Localized objective text should resolve legacy quest names to their boss")
 assert(selectedTier == 9, "Journal tier must remain unchanged after cached lookup")
+
+for questID, expectedEncounter in pairs({ [56056] = 2363, [56057] = 2362 }) do
+	local work = { questID = questID, mapID = 1355, expansion = 8 }
+	local queriesBefore = encounterMapQueries
+	encounterID, instanceID = WQA:ResolveWorldBossEncounter(work)
+	assert(encounterID == expectedEncounter and instanceID == 1028,
+		"Nazjatar quests must resolve without map pins or matching objective text")
+	assert(encounterMapQueries == queriesBefore, "Known quests must skip the map pin lookup")
+
+	lootByEncounter[expectedEncounter] = {
+		{ itemID = 1001, link = "item:1001", encounterID = expectedEncounter }
+	}
+	local matched, retry = WQA:InspectWorldBossTransmog(work)
+	assert(matched and not retry and added.questID == questID)
+	assert(added.reward.encounterID == expectedEncounter and added.reward.items[1].itemID == 1001)
+
+	encounterComplete = true
+	added = nil
+	matched, retry = WQA:InspectWorldBossTransmog(work)
+	assert(not matched and not retry and added == nil, "Completed Nazjatar bosses must stay hidden")
+	encounterComplete = false
+end
 
 local matched, retry = WQA:InspectWorldBossTransmog({
 	questID = 5001, mapID = 10, x = 0.50, y = 0.50
