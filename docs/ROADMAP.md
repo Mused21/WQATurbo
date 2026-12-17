@@ -1,12 +1,12 @@
 # WQA Turbo Development Roadmap
 
-> **Current release target:** 1.9.0
+> **Current release target:** 1.9.1
 >
-> **Released baseline:** 1.8.4
+> **Released baseline:** 1.9.0
 >
-> **Current milestone:** 1.9.0 reputation and pet tracking correctness
+> **Current milestone:** 1.9.1 Nazjatar World Boss tracking
 >
-> **Current item:** Shared profile reputation and filtered Pet Journal tracking (In progress)
+> **Current item:** Resolve Nazjatar World Boss loot by quest ID (In progress)
 >
 > **Last reviewed:** 2026-12-17
 
@@ -14,6 +14,18 @@ This is the active work queue for WQA Turbo. Read it before planning or
 starting follow-up work. Update the current item and status in the same change
 that completes or reprioritizes roadmap work. Released version documents are
 historical records and must not be reused as active checklists.
+
+## 1.9.1: Nazjatar World Boss tracking
+
+| Status | Priority | Work item | Completion criteria |
+|---|---:|---|---|
+| **In progress** | P1 | Nazjatar World Boss encounter mappings | Active quests `56056` and `56057` match their verified Adventure Guide encounters even without encounter pins or matching quest text. Confirm each rotation in game with missing class-eligible loot and check that completed bosses are hidden. |
+
+The [Wekemara quest](https://www.wowhead.com/quest=56056/terror-of-the-depths)
+and [Ulmath quest](https://www.wowhead.com/quest=56057/the-soulbinder) resolve
+to journal encounters `2363` and `2362`, respectively
+([encounter IDs](https://warcraft.wiki.gg/wiki/JournalEncounterID)).
+Draenor bosses have no World Quests and remain outside the current tracker.
 
 ## 1.9.0: reputation and pet tracking correctness
 

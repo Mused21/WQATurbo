@@ -1,5 +1,10 @@
 # WQA Turbo Changelog
 
+## 1.9.1
+
+### Fixed
+- Match the Nazjatar World Quests for Wekemara and Ulmath directly to their Adventure Guide loot so missing transmog can appear even when encounter pins or matching quest text are unavailable.
+
 ## 1.9.0
 
 ### Fixed

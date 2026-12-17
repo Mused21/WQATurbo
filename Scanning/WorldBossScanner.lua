@@ -4,6 +4,10 @@ local RewardType = WQA.Constants.RewardType
 
 local MAX_COORDINATE_DISTANCE_SQUARED = 0.0025
 local AMBIGUOUS_DISTANCE_DELTA_SQUARED = 0.000025
+local NAZJATAR_WORLD_BOSS_ENCOUNTERS = {
+	[56056] = 2363, -- Terror of the Depths (Wekemara)
+	[56057] = 2362 -- The Soulbinder (Ulmath, the Soulbinder)
+}
 local WARBAND_WEEKLY_WORLD_BOSS_QUESTS = {
 	[85088] = true, -- The Main Event (The Gobfather)
 	[87354] = true, -- Reshanor, the Untethered
@@ -233,21 +237,23 @@ local function resolveEncounterWithoutMapPin(self, work, questName)
 	return nil
 end
 
----Resolve a World Boss quest to an Encounter Journal encounter. Same-map pin
----coordinates are preferred. Some bosses expose no EJ map pins; for those,
----fall back to a unique localized quest-name or objective-name match within
----that expansion's raid journal tier.
+---Resolve a verified quest mapping first, then try same-map encounter pins
+---and unique localized names or objectives within the expansion's journal tier.
 ---@param work table
 ---@return number? encounterID
 ---@return number? instanceID
 ---@return string? encounterName
 function WQA:ResolveWorldBossEncounter(work)
-	if
-		type(work) ~= "table"
-		or type(work.mapID) ~= "number"
-		or not C_EncounterJournal
-		or type(C_EncounterJournal.GetEncountersOnMap) ~= "function"
-	then
+	if type(work) ~= "table" or type(work.mapID) ~= "number" then
+		return nil
+	end
+
+	local knownEncounter = NAZJATAR_WORLD_BOSS_ENCOUNTERS[work.questID]
+	if knownEncounter then
+		return getEncounterIdentity(knownEncounter)
+	end
+
+	if not C_EncounterJournal or type(C_EncounterJournal.GetEncountersOnMap) ~= "function" then
 		return nil
 	end
 
