@@ -27,11 +27,9 @@ update the appropriate documentation as part of the change.
 
 ## Current Development
 
-Current development target: WQA Turbo 1.8.4.
+Current development target: WQA Turbo 1.9.0.
 
-1.8.3 functionality is the behavioral baseline.
-
-1.8.3 is the released behavioral baseline. Continue 1.8.4 work from the active
+1.8.4 is the released behavioral baseline. Continue 1.9.0 work from the active
 roadmap while preserving existing behavior except for explicitly planned fixes.
 
 The active work queue, current milestone, and completion criteria are

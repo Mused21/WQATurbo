@@ -117,6 +117,42 @@ function WQA:BuildPetCollectionCache()
 	cache.petValid = true
 end
 
+---Register a pet that the filtered journal snapshot did not expose.
+---
+---GetNumPets()/GetPetInfoByIndex() only walk the Pet Journal's *filtered*
+---list. With "Not Collected" unchecked, a search string, or a source/family
+---filter active, uncollected pets are missing from the snapshot and were
+---silently skipped. Resolve the species from the pet's item instead, which
+---does not depend on journal filters.
+---@param companionID number
+---@param itemID number?
+---@return boolean known
+function WQA:ResolvePetOutsideJournalFilter(companionID, itemID)
+	local cache = self.collectionCache
+
+	if cache.petKnown[companionID] then
+		return true
+	end
+
+	if not itemID or not C_PetJournal.GetPetInfoByItemID then
+		return false
+	end
+
+	local _, _, _, creatureID, _, _, _, _, _, _, _, _, speciesID =
+		C_PetJournal.GetPetInfoByItemID(itemID)
+
+	if type(speciesID) ~= "number" or (creatureID and creatureID ~= companionID) then
+		return false
+	end
+
+	cache.petKnown[companionID] = true
+	cache.petSpecies[companionID] = speciesID
+	cache.petCountChecked[companionID] = nil
+	cache.petOwned[companionID] = nil
+
+	return true
+end
+
 ---Return cached Mount Journal ownership for a mount spell ID.
 ---@param spellID number
 ---@return boolean
@@ -132,12 +168,17 @@ end
 
 ---Return cached Pet Journal ownership for a companion/creature ID.
 ---@param companionID number
+---@param itemID number?
 ---@return boolean
-function WQA:IsPetOwnedByCreatureID(companionID)
+function WQA:IsPetOwnedByCreatureID(companionID, itemID)
 	local cache = self.collectionCache
 
 	if not cache.petValid then
 		self:BuildPetCollectionCache()
+	end
+
+	if itemID and not cache.petKnown[companionID] then
+		self:ResolvePetOutsideJournalFilter(companionID, itemID)
 	end
 
 	if cache.petOwned[companionID] == true then
@@ -215,7 +256,8 @@ function WQA:AddPets(pets)
 		if
 			companionID
 			and not processed[companionID]
-			and cache.petKnown[companionID]
+			and (cache.petKnown[companionID]
+				or self:ResolvePetOutsideJournalFilter(companionID, pet.itemID))
 		then
 			processed[companionID] = true
 

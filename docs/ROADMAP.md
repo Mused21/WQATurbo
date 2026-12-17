@@ -1,19 +1,32 @@
 # WQA Turbo Development Roadmap
 
-> **Current release target:** 1.8.4
+> **Current release target:** 1.9.0
 >
-> **Released baseline:** 1.8.3
+> **Released baseline:** 1.8.4
 >
-> **Current milestone:** 1.8.4 BFA data and Retail 12.1.7 readiness
+> **Current milestone:** 1.9.0 reputation and pet tracking correctness
 >
-> **Current item:** BFA achievement mapping and Retail 12.1.7 compatibility (In progress)
+> **Current item:** Shared profile reputation and filtered Pet Journal tracking (In progress)
 >
-> **Last reviewed:** 2026-11-20
+> **Last reviewed:** 2026-12-17
 
 This is the active work queue for WQA Turbo. Read it before planning or
 starting follow-up work. Update the current item and status in the same change
 that completes or reprioritizes roadmap work. Released version documents are
 historical records and must not be reused as active checklists.
+
+## 1.9.0: reputation and pet tracking correctness
+
+| Status | Priority | Work item | Completion criteria |
+|---|---:|---|---|
+| **In progress** | P1 | Opposite-faction reputations | With a shared profile, BfA reputations for the other faction never match. Own-faction and neutral rewards remain eligible. |
+| **In progress** | P1 | Filtered Pet Journal | Mapped pets remain eligible when unowned and show their correct completion state in Settings before and after a scan. |
+
+The contributor verified the reported reputation and Battle Bots cases on
+Retail. Verify the Settings grouping with an owned pet hidden by a journal
+search before a scan, and confirm Default still hides its reward while Always
+track keeps it eligible. On a shared profile, switch between Alliance and Horde
+and check that both characters still see enabled neutral reputations.
 
 ## 1.8.4: BFA data and Retail 12.1.7 readiness
 
@@ -22,9 +35,8 @@ historical records and must not be reused as active checklists.
 | **In progress** | P1 | Hungry, Hungry Ranishu achievement mapping | Achievement `13041` registers Horde World Quest `52798` while incomplete, respects its tracking mode and zone settings, and stops appearing after completion; focused automated and in-game checks pass. |
 | **In progress** | P1 | Retail 12.1.7 compatibility | The TOC declares interfaces `120105, 120107` so one package loads before and after the update; APIs used by WQA Turbo remain compatible with the 12.1.7 client; login, refresh, representative legacy/current World Quest discovery, reward classification and popup behavior pass in-game verification on Retail 12.1.7. |
 
-The static mapping and interface/API audit are complete. Final in-game
-verification remains before either item can be marked Done. Blizzard has
-announced that Retail 12.1.7 launches on 2026-12-01.
+Released as 1.8.4. The static mapping and interface/API audit are complete.
+In-game verification has yet to be recorded here.
 
 Focused 1.8.4 in-game checks:
 

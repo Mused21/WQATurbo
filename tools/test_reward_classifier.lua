@@ -2,6 +2,8 @@
 -- lua5.1 tools/test_reward_classifier.lua
 -- An optional WQATurbo.lua path runs the same cases against a prior baseline.
 local function noop() end
+local playerFaction = "Alliance"
+UnitFactionGroup = function() return playerFaction end
 
 local rewardItemID
 local scannedItemID
@@ -589,6 +591,28 @@ factionReaction = 8
 questRewardCurrencies = { { currencyID = 1579, totalRewardAmount = 75, name = "Reputation" } }
 WQA:CheckCurrencies(1000, false)
 assert(#rewards == 0, "Maxed reputation currency rewards must be hidden")
+
+if not arg[1] then
+    Reset(200000)
+    WQA._oppositeFactionReputationIDs = nil
+    playerFaction = "Neutral"
+    local options = WQA.db.profile.options
+    options.reward.reputation[2157] = true
+    assert(WQA:ShouldTrackReputation(2157), "Unknown player faction must not exclude both sides")
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        playerFaction = faction
+        for _, mission in ipairs({ false, true }) do
+            local enabled = mission and options.missionTable.reward.reputation
+                or options.reward.reputation
+            enabled[2157], enabled[2159], enabled[2164] = true, true, true
+            assert(WQA:ShouldTrackReputation(2157, mission) == (faction == "Horde"))
+            assert(WQA:ShouldTrackReputation(2159, mission) == (faction == "Alliance"))
+            assert(WQA:ShouldTrackReputation(2164, mission), "Neutral reputation must stay eligible")
+        end
+        WQA._oppositeFactionReputationIDs = nil
+    end
+    playerFaction = "Alliance"
+end
 
 Reset(200000)
 itemClassID = 9

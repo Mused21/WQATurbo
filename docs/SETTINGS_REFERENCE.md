@@ -342,6 +342,12 @@ and reputation-currency matching in both World Quests and missions.
 
 Max-state detection must cover classic, Renown and friendship systems.
 
+Reputation toggles are stored in the shared profile, so a character can carry
+enabled entries for the other faction. `WQA:ShouldTrackReputation()` must ignore
+factions listed under the opposite faction group in
+`RuntimeData.FactionIDsByExpansion`; those factions are invisible to the
+current character and cannot report a max state.
+
 ## 10. Zones
 
 Each supported map can be enabled/disabled.

@@ -163,6 +163,39 @@ function WQA:IsReputationMaxed(factionID)
 	return factionData and type(factionData.reaction) == "number" and factionData.reaction >= 8 or false
 end
 
+---Return whether a faction ID is listed as belonging to the other player
+---faction (for example Horde-only BfA reputations on an Alliance character).
+---@param factionID number
+---@return boolean
+function WQA:IsOppositeFactionReputation(factionID)
+	local lookup = self._oppositeFactionReputationIDs
+
+	if not lookup then
+		local playerFaction = self.faction or UnitFactionGroup("player")
+		local oppositeFaction
+		if playerFaction == "Alliance" then
+			oppositeFaction = "Horde"
+		elseif playerFaction == "Horde" then
+			oppositeFaction = "Alliance"
+		else
+			return false
+		end
+
+		lookup = {}
+		local byExpansion = self.RuntimeData and self.RuntimeData.FactionIDsByExpansion or {}
+
+		for _, groups in pairs(byExpansion) do
+			for _, id in ipairs(groups[oppositeFaction] or {}) do
+				lookup[id] = true
+			end
+		end
+
+		self._oppositeFactionReputationIDs = lookup
+	end
+
+	return lookup[factionID] == true
+end
+
 ---Return whether an enabled reputation should contribute a tracked reward.
 ---@param factionID number
 ---@param missionTable boolean?
@@ -178,6 +211,15 @@ function WQA:ShouldTrackReputation(factionID, missionTable)
 	end
 
 	if not configuredReputations or configuredReputations[factionID] ~= true then
+		return false
+	end
+
+	-- Reputation toggles live in the shared profile, so Horde-only factions
+	-- enabled on a Horde character (and vice versa) leak into the other
+	-- faction's scans. Those factions return nil from GetFactionDataByID,
+	-- which made IsReputationMaxed() report "not maxed" and produced bogus
+	-- "[2156]"-style rewards. Never track the opposite faction's reputations.
+	if self:IsOppositeFactionReputation(factionID) then
 		return false
 	end
 

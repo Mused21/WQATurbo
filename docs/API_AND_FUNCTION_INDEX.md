@@ -88,7 +88,12 @@ sources using one shared Mount Journal snapshot per refresh.
 Owned only by `Tracking/CollectionCache.lua`. Registers relevant mapped pet
 sources using one shared Pet Journal snapshot per refresh. Mapped ownership
 cross-checks the journal row with the per-species collected count; one copy is
-sufficient.
+sufficient. The journal snapshot only contains the Pet Journal's filtered rows,
+so a mapped pet missing from it is resolved through
+`WQA:ResolvePetOutsideJournalFilter()` (species from
+`C_PetJournal.GetPetInfoByItemID`) instead of being skipped. Settings passes the
+mapped item ID to the same ownership cache, so it can resolve hidden pets before
+the first scan.
 
 ### `WQA:AddToys(toys)`
 

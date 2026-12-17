@@ -287,7 +287,9 @@ expansion's data, collection state is indexed once per refresh and reused.
 Settings completion grouping reads the same ownership indexes, so constructing
 one row per tracked mount or pet does not rescan the corresponding journal.
 Mapped pet lookups cross-check an unowned journal row with the species count and
-cache that result for the current snapshot.
+cache that result for the current snapshot. When journal filters hide a mapped
+pet, tracking and Settings resolve its species from the mapped item without
+changing the journal filters.
 The module is the sole owner of `AddMounts()`, `AddPets()` and `AddToys()`.
 Only mounts and pets require journal snapshots; toys use Blizzard's direct
 ownership query.

@@ -231,6 +231,8 @@ preserve scalar metadata alongside faction-tagged record tables.
 Pet ownership is complete after one collected copy. The Pet Journal row flag
 may be cross-checked with the species count, but the per-species copy limit must
 never become a completion target. `Always track` remains the explicit override.
+The journal snapshot reflects the player's Pet Journal filters; a mapped pet
+absent from it must be resolved by item/species rather than treated as unknown.
 
 ### 30. Racing purse completion is purse-specific
 

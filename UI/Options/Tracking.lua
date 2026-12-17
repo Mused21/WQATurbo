@@ -176,13 +176,13 @@ function WQA:GetTrackedObjectSearchText(groupName, object)
 	return string.lower(table.concat(values, " "))
 end
 
-function WQA:IsTrackedObjectCompleted(groupName, id)
+function WQA:IsTrackedObjectCompleted(groupName, id, itemID)
 	if groupName == "achievements" then
 		return select(4, GetAchievementInfo(id)) or false
 	elseif groupName == "mounts" then
 		return self:IsMountCollectedBySpellID(id)
 	elseif groupName == "pets" then
-		return self:IsPetOwnedByCreatureID(id)
+		return self:IsPetOwnedByCreatureID(id, itemID)
 	elseif groupName == "toys" then
 		return PlayerHasToy(id) or false
 	end
@@ -359,7 +359,7 @@ function WQA:CreateGroup(options, data, groupName)
 				object = object,
 				name = self:GetTrackedObjectSearchText(groupName, object)
 			}
-			if self:IsTrackedObjectCompleted(groupName, id) then
+			if self:IsTrackedObjectCompleted(groupName, id, object.itemID) then
 				table.insert(completed, entry)
 			else
 				table.insert(incomplete, entry)

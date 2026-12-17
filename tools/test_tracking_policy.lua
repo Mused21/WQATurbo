@@ -306,6 +306,48 @@ for _, collectedCount in ipairs({ 1, 3 }) do
     assert(WQA:IsPetOwnedByCreatureID(100) == true)
 end
 
+if not arg[1] then
+    local getNumPets = C_PetJournal.GetNumPets
+    local itemLookups = 0
+    C_PetJournal.GetNumPets = function() return 0 end
+    C_PetJournal.GetPetInfoByItemID = function(itemID)
+        assert(itemID == 200)
+        itemLookups = itemLookups + 1
+        return nil, nil, nil, petCompanionID, nil, nil, nil, nil, nil, nil, nil, nil, petSpeciesID
+    end
+    local getDisplayName = WQA.GetTrackedObjectDisplayName
+    local getSearchText = WQA.GetTrackedObjectSearchText
+    WQA.GetTrackedObjectDisplayName = function() return "Test Pet" end
+    WQA.GetTrackedObjectSearchText = WQA.GetTrackedObjectDisplayName
+    local pets = collectors[2].data
+
+    reset("pets", modes[1])
+    petCollectedCount = 1
+    WQA:InvalidateCollectionCache()
+    local groups = {}
+    WQA:CreateGroup(groups, { pets = pets }, "pets")
+    assert(groups.pets.args.completed and not groups.pets.args.notCompleted,
+        "Settings must list a filtered owned pet as completed before scanning")
+    WQA:AddPets(pets)
+    assert(publications == 0, "Default mode must hide the owned filtered pet")
+    assert(itemLookups == 1, "Settings and scanning must share the item lookup")
+    WQA.db.profile.pets[100] = "always"
+    WQA:AddPets(pets)
+    assert(publications == 1, "Always mode must still track the owned filtered pet")
+
+    reset("pets", modes[1])
+    petCollectedCount = 0
+    WQA:InvalidateCollectionCache()
+    WQA:AddPets(pets)
+    assert(publications == 1 and publishedQuestIDs[1] == 300,
+        "Default mode must track an unowned pet hidden by journal filters")
+
+    WQA.GetTrackedObjectDisplayName = getDisplayName
+    WQA.GetTrackedObjectSearchText = getSearchText
+    C_PetJournal.GetNumPets = getNumPets
+    C_PetJournal.GetPetInfoByItemID = nil
+end
+
 -- Repeated expansion registration still builds each journal snapshot once.
 owned = false
 reset("mounts", modes[1])

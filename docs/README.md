@@ -1,10 +1,10 @@
 # WQA Turbo Developer Documentation
 
-> **Documentation baseline:** WQA Turbo **1.8.4 development** / `fix/1.8.4-bfa-12.1.7`
+> **Documentation baseline:** WQA Turbo **1.9.0 development**
 >
-> **Behavioral baseline:** released WQA Turbo 1.8.3 behavior
+> **Behavioral baseline:** released WQA Turbo 1.8.4 behavior
 >
-> **Last reviewed:** 2026-11-20
+> **Last reviewed:** 2026-12-17
 
 This directory is the canonical architectural and functional reference for WQA Turbo.
 
@@ -111,8 +111,8 @@ When debugging or extending the addon:
 
 ## Current release direction
 
-Version **1.8.3** is released. Version **1.8.4** adds the missing Hungry,
-Hungry Ranishu achievement mapping and prepares the TOC for Retail 12.1.7.
+Version **1.8.4** is the baseline for **1.9.0**, which fixes opposite-faction
+reputation matches and pet tracking with Pet Journal filters.
 The completed 1.2.0 refactor and verification history remain in
 [VERSION_1.2.0.md](VERSION_1.2.0.md). See [ROADMAP.md](ROADMAP.md) for active
 work and verification status.
